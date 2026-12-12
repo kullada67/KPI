@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KPI Dashboard พฤศจิกายน 2569 | บริษัท ณฐาภพ จำกัด</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>บริษัท ณฐาภพ จำกัด — KPI ความพึงพอใจลูกค้า (พฤศจิกายน 2569)</h1>
+      <p>รหัสเอกสาร: FR-QMR-014 | ฝ่ายการตลาด (Marketing) | ผู้รับผิดชอบ: Nisarat Kantawong | เป้าหมาย > 95%</p>
+    </div>
+    <div class="actions no-print">
+      <button class="btn btn-primary" onclick="openEditModal()">แก้ไขคะแนนรายด้าน</button>
+      <button class="btn btn-light" onclick="exportJSON()">Export JSON</button>
+      <button class="btn btn-light" onclick="resetData()">รีเซ็ตค่าเริ่มต้น</button>
+      <button class="btn btn-light" onclick="window.print()">พิมพ์ / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPI Summary -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="label">คะแนนเฉลี่ย พ.ย. 2569 (3 ลูกค้าหลัก)</div>
+        <div class="value" id="kpi-nov-avg">-</div>
+        <div class="sub" id="kpi-nov-status">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">ค่าเฉลี่ยสะสมทั้งปี (ม.ค.–พ.ย.)</div>
+        <div class="value" id="kpi-ytd-avg">-</div>
+        <div class="sub" id="kpi-ytd-sub">-</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">ลูกค้าคะแนนสูงสุด พ.ย.</div>
+        <div class="value" id="kpi-best-cust">-</div>
+        <div class="sub">กลุ่มลูกค้ายอดขายสูงสุด 3 อันดับแรก</div>
+      </div>
+      <div class="kpi-card">
+        <div class="label">ประเด็นติดตามแก้ไข (CAPA)</div>
+        <div class="value" id="kpi-capa-count">-</div>
+        <div class="sub">จัดชิ้นงานผิดรุ่น — จัดทำ WI ป้องกันแล้ว</div>
+      </div>
+    </section>
+
+    <!-- Legend & Note -->
+    <div class="notice-bar">
+      <div><strong>หมายเหตุ:</strong> คะแนนรวมรายลูกค้า (SKC 95, YIT 97, VDP 95) อ้างอิงจากไฟล์ Excel ต้นฉบับ ส่วนคะแนนย่อยรายด้านสามารถคลิกปุ่ม "แก้ไขคะแนนรายด้าน" เพื่ออัปเดตตามใบประเมินจริงได้ทันที</div>
+      <div class="legend">
+        <span class="badge badge-excellent">ดีมาก ≥ 95</span>
+        <span class="badge badge-good">ดี 85–94</span>
+        <span class="badge badge-fair">ปานกลาง 80–84</span>
+        <span class="badge badge-poor">ต้องปรับปรุง < 80</span>
+      </div>
+    </div>
+
+    <!-- 3 Customer Cards Side-by-Side -->
+    <div class="section-title">
+      <span>ผลการประเมินแยกรายลูกค้า (SKC / YIT / VDP) — เดือนพฤศจิกายน 2569</span>
+    </div>
+    <section class="customer-grid" id="customer-cards"></section>
+
+    <!-- Charts -->
+    <div class="section-title">
+      <span>กราฟเปรียบเทียบรายด้านและแนวโน้มประจำปี 2569</span>
+      <div class="no-print" style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="toggleChartType('bar')">กราฟแท่ง (Bar)</button>
+        <button class="btn btn-outline" onclick="toggleChartType('radar')">กราฟใยแมงมุม (Radar)</button>
+      </div>
+    </div>
+    <section class="charts-grid">
+      <div class="card">
+        <h3 style="font-size:0.98rem; color:#0f2942; margin-bottom:12px;">เปรียบเทียบคะแนนแต่ละด้าน (SKC vs YIT vs VDP)</h3>
+        <div class="chart-box"><canvas id="compareChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:0.98rem; color:#0f2942; margin-bottom:12px;">แนวโน้มความพึงพอใจรายเดือน ปี 2569 เทียบ Target 95%</h3>
+        <div class="chart-box"><canvas id="trendChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Matrix Table -->
+    <div class="section-title"><span>ตารางสรุปเกณฑ์การประเมินรวม 3 ลูกค้า</span></div>
+    <section class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>หัวข้อการประเมิน</th>
+            <th class="center">SKC</th>
+            <th class="center">YIT</th>
+            <th class="center">VDP</th>
+            <th class="center">ค่าเฉลี่ยรวม</th>
+          </tr>
+        </thead>
+        <tbody id="matrix-body"></tbody>
+      </table>
+    </section>
+
+    <!-- CAPA Section -->
+    <div class="section-title"><span>วิเคราะห์ปัญหา / การแก้ไขและป้องกัน (CAPA) ประจำเดือน พ.ย. 2569</span></div>
+    <section class="card">
+      <div class="capa-grid">
+        <div class="capa-item">
+          <h4>สาเหตุ (Root Cause)</h4>
+          <p id="capa-cause">-</p>
+        </div>
+        <div class="capa-item">
+          <h4>การแก้ไข (Correction)</h4>
+          <p id="capa-correction">-</p>
+        </div>
+        <div class="capa-item">
+          <h4>การป้องกัน (Prevention)</h4>
+          <p id="capa-prevention">-</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal">
+      <h3>แก้ไขหัวข้อและคะแนนรายด้าน (เดือน พ.ย. 2569)</h3>
+      <div class="table-wrap">
+        <table class="modal-table">
+          <thead>
+            <tr>
+              <th>หัวข้อการประเมิน</th>
+              <th class="center" style="width:95px;">SKC</th>
+              <th class="center" style="width:95px;">YIT</th>
+              <th class="center" style="width:95px;">VDP</th>
+            </tr>
+          </thead>
+          <tbody id="edit-tbody"></tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="closeEditModal()">ยกเลิก</button>
+        <button class="btn btn-primary" onclick="saveEdits()">บันทึกและอัปเดตแดชบอร์ด</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
